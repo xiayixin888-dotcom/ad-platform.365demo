@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日重置功能 HTML 原型</title>
+    <style>
+        :root {
+            --primary: #2f8fc2;
+            --primary-dark: #237da9;
+            --accent: #ff5a21;
+            --bg: #eef3f8;
+            --panel: #ffffff;
+            --muted-panel: #f7f9fc;
+            --line: #e5ebf2;
+            --text: #26384d;
+            --muted: #7f8fa4;
+            --tag: #2f92c8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-width: 1180px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            font-size: 13px;
+        }
+
+        .topbar {
+            height: 38px;
+            background: #2f90bd;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            font-size: 14px;
+            box-shadow: 0 1px 3px rgba(19, 68, 92, .18);
+        }
+
+        .window-actions {
+            display: flex;
+            gap: 14px;
+            color: rgba(255, 255, 255, .72);
+            font-size: 16px;
+        }
+
+        .page {
+            width: 1168px;
+            margin: 14px auto 26px;
+        }
+
+        .section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            box-shadow: 0 1px 8px rgba(37, 62, 92, .05);
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            min-height: 42px;
+            padding: 0 18px;
+            border-left: 4px solid var(--primary);
+            font-weight: 700;
+            color: #1f3147;
+        }
+
+        .section-title .hint {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .form {
+            padding: 10px 16px 18px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 126px 1fr;
+            align-items: start;
+            gap: 12px;
+            min-height: 36px;
+            margin-bottom: 12px;
+        }
+
+        .label {
+            padding-top: 9px;
+            text-align: right;
+            color: #566579;
+            white-space: nowrap;
+        }
+
+        .label.required::before {
+            content: "*";
+            color: #ff4d4f;
+            margin-right: 3px;
+        }
+
+        .control {
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input, select, textarea {
+            height: 32px;
+            border: 1px solid #dbe3ed;
+            background: #fff;
+            color: #3a4a5f;
+            border-radius: 2px;
+            padding: 0 10px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(47, 143, 194, .12);
+        }
+
+        input[disabled] {
+            color: #b4bfcc;
+            background: #f5f7fa;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 86px;
+            padding-top: 8px;
+            resize: vertical;
+        }
+
+        .w-full { width: 100%; }
+        .w-xs { width: 76px; }
+        .w-sm { width: 132px; }
+        .w-md { width: 240px; }
+        .w-lg { width: 360px; }
+
+        .select-like {
+            min-height: 32px;
+            border: 1px solid #dbe3ed;
+            background: #fff;
+            border-radius: 2px;
+            padding: 4px 8px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            max-width: 100%;
+            height: 23px;
+            padding: 0 7px;
+            color: #fff;
+            background: var(--tag);
+            border-radius: 2px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .tag .x {
+            color: rgba(255, 255, 255, .9);
+            font-weight: 700;
+        }
+
+        .ghost-button {
+            height: 32px;
+            padding: 0 14px;
+            border: 1px solid #dbe3ed;
+            background: #fff;
+            color: #53687d;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .link-button {
+            border: 0;
+            background: transparent;
+            color: var(--primary);
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .danger-button,
+        .primary-button {
+            height: 32px;
+            border: 0;
+            border-radius: 2px;
+            color: #fff;
+            padding: 0 16px;
+            cursor: pointer;
+        }
+
+        .danger-button { background: var(--accent); }
+        .primary-button { background: var(--primary); }
+
+        .stage {
+            margin: 16px 14px 22px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            box-shadow: 0 1px 8px rgba(37, 62, 92, .05);
+        }
+
+        .stage-head {
+            padding: 16px 18px 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stage-name {
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .stage-tip {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            color: #66788f;
+            font-size: 12px;
+        }
+
+        .stage-body {
+            padding: 10px 18px 18px;
+        }
+
+        .strategy-card {
+            position: relative;
+            background: var(--muted-panel);
+            border: 1px solid #edf1f6;
+            padding: 18px 14px 16px;
+            margin-bottom: 12px;
+        }
+
+        .strategy-card .close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            border: 0;
+            background: transparent;
+            color: #b2bdc8;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .strategy-title {
+            color: #7b8ca0;
+            margin-bottom: 14px;
+        }
+
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: 118px 220px 118px 110px 120px 190px 1fr;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .strategy-grid.compact {
+            grid-template-columns: 118px 220px 118px 130px 120px 210px 1fr;
+        }
+
+        .inline-label {
+            color: #566579;
+            text-align: right;
+        }
+
+        .switch-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .switch {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            display: inline-block;
+        }
+
+        .switch input {
+            position: absolute;
+            opacity: 0;
+            inset: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: #d5dbe4;
+            cursor: pointer;
+            transition: .18s;
+        }
+
+        .slider::after {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 2px;
+            left: 2px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+            transition: .18s;
+        }
+
+        .switch input:checked + .slider {
+            background: var(--primary);
+        }
+
+        .switch input:checked + .slider::after {
+            transform: translateX(18px);
+        }
+
+        .switch input:disabled + .slider {
+            background: #e7ebf0;
+            cursor: not-allowed;
+        }
+
+        .switch input:disabled + .slider::after {
+            background: #f8fafc;
+        }
+
+        .reset-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--primary);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .reset-info::after {
+            content: "^";
+            color: #7daec9;
+            font-size: 11px;
+        }
+
+        .reset-detail {
+            display: none;
+            margin: -2px 0 14px 130px;
+            color: #6a7890;
+            background: #edf8ff;
+            border: 1px solid #cde9f8;
+            width: fit-content;
+            max-width: 760px;
+            padding: 7px 10px;
+            line-height: 1.7;
+        }
+
+        .strategy-card.expanded .reset-detail {
+            display: block;
+        }
+
+        .muted { color: var(--muted); }
+
+        .time-preview {
+            display: inline-flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 10px;
+            color: #66788f;
+            background: #f5f7fa;
+            border: 1px solid #e0e6ee;
+            border-radius: 2px;
+        }
+
+        .footer-actions {
+            padding: 0 14px 20px;
+        }
+
+        .page-actions {
+            width: 1168px;
+            margin: 0 auto 30px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 54px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            min-width: 330px;
+            padding: 12px 18px;
+            border: 1px solid #ffd5c7;
+            background: #fff7f3;
+            color: #c8502b;
+            box-shadow: 0 6px 18px rgba(38, 56, 77, .16);
+            opacity: 0;
+            pointer-events: none;
+            transition: .2s;
+            text-align: center;
+            z-index: 20;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 1220px) {
+            body { min-width: 1000px; }
+            .page, .page-actions { width: 980px; }
+            .strategy-grid,
+            .strategy-grid.compact {
+                grid-template-columns: 118px 220px 118px 110px 120px 170px 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div>编辑动态策略组</div>
+        <div class="window-actions"><span>−</span><span>□</span><span>×</span></div>
+    </header>
+
+    <main class="page">
+        <section class="section">
+            <div class="section-title">
+                基本信息
+                <span class="hint">媒体平台、分组策略创建后不可修改</span>
+            </div>
+            <div class="form">
+                <div class="row">
+                    <div class="label required">策略组名称</div>
+                    <div class="control">
+                        <input class="w-full" value="合肥-巨量投放-养能-落地页点击归因" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="label required">分组类型</div>
+                    <div class="control">
+                        <div class="select-like" style="width: 88px;"><span class="tag">投广 <span class="x">×</span></span></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="label required">媒体平台</div>
+                    <div class="control">
+                        <div class="select-like" style="width: 88px;"><span class="tag">巨量 <span class="x">×</span></span></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="label required">广告账户</div>
+                    <div class="control">
+                        <div class="select-like">
+                            <span class="tag">三六五-合肥-养能-腾讯付费2(1670926028) <span class="x">×</span></span>
+                            <span class="tag">三六五-合肥-养能-微信(183925538711371) <span class="x">×</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="label required">广告</div>
+                    <div class="control">
+                        <div class="select-like" style="width: 382px; max-height: 320px; overflow: auto; align-items: flex-start;">
+                            <span class="tag">0525-合肥-测算-未激活组，父母进家训的 <span class="x">×</span></span>
+                            <span class="tag">0525-合肥-测算-有拖微效（调整） <span class="x">×</span></span>
+                            <span class="tag">0525-合肥-学区房-转挂净化 <span class="x">×</span></span>
+                            <span class="tag">0525-合肥-学区房-白住培训 <span class="x">×</span></span>
+                            <span class="tag">0525-合肥-小朋友-有拖效果 <span class="x">×</span></span>
+                            <span class="tag">0526-合肥-小朋友-二代调整 <span class="x">×</span></span>
+                            <span class="tag">0526-合肥-学区房-白住培训（调整） <span class="x">×</span></span>
+                            <span class="tag">0526-合肥-小朋友-中产改善 <span class="x">×</span></span>
+                            <span class="tag">0527-合肥-测算-未激活组，父母进家训的 <span class="x">×</span></span>
+                            <span class="tag">0527-合肥-小朋友-有拖效应（AI智能520万） <span class="x">×</span></span>
+                            <span class="tag">0528-合肥-小朋友-有拖效应 <span class="x">×</span></span>
+                        </div>
+                        <button class="ghost-button">获取最新广告列表</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="label required">每日重置时间</div>
+                    <div class="control">
+                        <select id="resetTime" class="w-sm">
+                            <option value="00:00" selected>00:00</option>
+                            <option value="01:00">01:00</option>
+                            <option value="02:00">02:00</option>
+                            <option value="03:00">03:00</option>
+                            <option value="04:00">04:00</option>
+                            <option value="05:00">05:00</option>
+                            <option value="06:00">06:00</option>
+                            <option value="07:00">07:00</option>
+                            <option value="08:00">08:00</option>
+                            <option value="09:00">09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="13:00">13:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="18:00">18:00</option>
+                            <option value="19:00">19:00</option>
+                            <option value="20:00">20:00</option>
+                            <option value="21:00">21:00</option>
+                            <option value="22:00">22:00</option>
+                            <option value="23:00">23:00</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="label">备注</div>
+                    <div class="control">
+                        <textarea placeholder="非必填，最多200字"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="stage">
+            <div class="stage-head">
+                <div class="stage-name">第1阶段</div>
+                <div class="stage-tip">ⓘ 当本阶段所有独立素材达到当前阶段转化量后，自动流转至下一阶段。</div>
+            </div>
+            <div class="stage-body">
+                <article class="strategy-card expanded">
+                    <button class="close">×</button>
+                    <div class="strategy-title">策略id:550</div>
+                    <div class="strategy-grid">
+                        <div class="inline-label required">转化事件</div>
+                        <select><option>点击按钮或按钮表单加组件</option></select>
+                        <div class="inline-label required">目标转化量(个)</div>
+                        <input class="w-xs" value="1" />
+                        <div class="inline-label">每日重置</div>
+                        <div class="switch-wrap">
+                            <label class="switch">
+                                <input type="checkbox" class="reset-switch" data-stage="1" checked onchange="handleResetSwitch(this)">
+                                <span class="slider"></span>
+                            </label>
+                            <button class="link-button" onclick="toggleDetail(this)">收起高级功能策略</button>
+                        </div>
+                    </div>
+                    <div class="reset-detail">到达每日重置时间时，若广告计划仍处于第1阶段，则清零当前转化计数，并从第1阶段重新开始。策略组内最多只允许一个阶段开启。</div>
+                    <div class="row">
+                        <div class="label required">转化类型</div>
+                        <div class="control"><input class="w-full" value="form" /></div>
+                    </div>
+                    <div class="row">
+                        <div class="label">批量策略</div>
+                        <div class="control">
+                            <span>每</span><input class="w-xs" /><span>条，最后</span><input class="w-xs" /><span>条不回传，生效时段</span><input class="w-sm" disabled value="00:00:00 - 23:59:59" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label">排除访问应用</div>
+                        <div class="control">
+                            <div class="select-like">
+                                <span class="tag">novelread <span class="x">×</span></span>
+                                <span class="tag">aweme_hotsoon <span class="x">×</span></span>
+                                <span class="tag">super <span class="x">×</span></span>
+                                <span class="tag">novel_fm_lite <span class="x">×</span></span>
+                                <span class="tag">parallel <span class="x">×</span></span>
+                                <span class="tag">douyincommerce <span class="x">×</span></span>
+                                <span class="tag">?? <span class="x">×</span></span>
+                                <span class="tag">Feishu <span class="x">×</span></span>
+                                <span class="tag">novelapp <span class="x">×</span></span>
+                                <span class="tag">news_article_lite <span class="x">×</span></span>
+                                <span class="tag">news_article <span class="x">×</span></span>
+                                <span class="tag">novel_fm <span class="x">×</span></span>
+                                <span class="tag">douyin_select <span class="x">×</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <button class="ghost-button">添加并行转化事件</button>
+            </div>
+            <div class="footer-actions"><button class="danger-button">删除阶段</button></div>
+        </section>
+
+        <section class="stage">
+            <div class="stage-head">
+                <div class="stage-name">第2阶段</div>
+                <div class="stage-tip">ⓘ 当本阶段所有独立素材达到当前阶段转化量后，自动流转至下一阶段。</div>
+            </div>
+            <div class="stage-body">
+                <article class="strategy-card">
+                    <button class="close">×</button>
+                    <div class="strategy-title">策略id:551</div>
+                    <div class="strategy-grid compact">
+                        <div class="inline-label required">转化事件</div>
+                        <select><option>加企微好友</option></select>
+                        <div class="inline-label required">目标转化量(个)</div>
+                        <input class="w-xs" value="4" />
+                        <div class="inline-label">每日重置</div>
+                        <div class="switch-wrap">
+                            <label class="switch">
+                                <input type="checkbox" class="reset-switch" data-stage="2" onchange="handleResetSwitch(this)">
+                                <span class="slider"></span>
+                            </label>
+                            <button class="link-button" onclick="toggleDetail(this)">收起高级功能策略</button>
+                        </div>
+                    </div>
+                    <div class="reset-detail">开启后，仅当计划在重置时间仍停留于第2阶段时触发清零；若已流转至其他阶段，则按所在阶段开关判断。</div>
+                    <div class="row">
+                        <div class="label required">转化类型</div>
+                        <div class="control"><input class="w-full" value="form" /></div>
+                    </div>
+                    <div class="row">
+                        <div class="label">客户类型</div>
+                        <div class="control">
+                            <div class="select-like">
+                                <span class="tag">首次添加好友客户 <span class="x">×</span></span>
+                                <span class="tag">已流失客户 <span class="x">×</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label">延时留存时长(秒)</div>
+                        <div class="control"><input class="w-full" value="100" /></div>
+                    </div>
+                    <div class="row">
+                        <div class="label">批量策略</div>
+                        <div class="control">
+                            <span>每</span><input class="w-xs" /><span>条，最后</span><input class="w-xs" /><span>条不回传，生效时段</span><input class="w-sm" disabled value="00:00:00 - 23:59:59" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label">排除访问应用</div>
+                        <div class="control">
+                            <div class="select-like">
+                                <span class="tag">novelread <span class="x">×</span></span>
+                                <span class="tag">aweme_hotsoon <span class="x">×</span></span>
+                                <span class="tag">douyin_select <span class="x">×</span></span>
+                                <span class="tag">novel_fm <span class="x">×</span></span>
+                                <span class="tag">news_article <span class="x">×</span></span>
+                                <span class="tag">parallel <span class="x">×</span></span>
+                                <span class="tag">super <span class="x">×</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="strategy-card">
+                    <button class="close">×</button>
+                    <div class="strategy-title">策略id:564</div>
+                    <div class="strategy-grid compact">
+                        <div class="inline-label required">转化事件</div>
+                        <select><option>有效开口</option></select>
+                        <div class="inline-label required">目标转化量(个)</div>
+                        <input class="w-sm" disabled value="大于0的整数" />
+                        <div class="inline-label">每日重置</div>
+                        <div class="switch-wrap">
+                            <label class="switch">
+                                <input type="checkbox" class="reset-switch" data-stage="2" onchange="handleResetSwitch(this)">
+                                <span class="slider"></span>
+                            </label>
+                            <button class="link-button" onclick="toggleDetail(this)">展开高级功能策略</button>
+                        </div>
+                    </div>
+                    <div class="reset-detail">同一阶段内如存在多个并行转化事件，开启任一事件的每日重置即视为第2阶段启用每日重置。</div>
+                    <div class="row">
+                        <div class="label">AI会话检测</div>
+                        <div class="control">
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </article>
+                <button class="ghost-button">添加并行转化事件</button>
+            </div>
+            <div class="footer-actions"><button class="danger-button">删除阶段</button></div>
+        </section>
+
+        <section class="stage">
+            <div class="stage-head">
+                <div class="stage-name">第3阶段</div>
+                <div class="stage-tip">ⓘ 当本阶段所有独立素材达到当前阶段转化量后，自动流转至下一阶段。</div>
+            </div>
+            <div class="stage-body">
+                <article class="strategy-card">
+                    <button class="close">×</button>
+                    <div class="strategy-title">策略id:552</div>
+                    <div class="strategy-grid compact">
+                        <div class="inline-label required">转化事件</div>
+                        <select><option>有效开口</option></select>
+                        <div class="inline-label required">目标转化量(个)</div>
+                        <input class="w-sm" disabled value="大于0的整数" />
+                        <div class="inline-label">每日重置</div>
+                        <div class="switch-wrap">
+                            <label class="switch">
+                                <input type="checkbox" class="reset-switch" data-stage="3" onchange="handleResetSwitch(this)">
+                                <span class="slider"></span>
+                            </label>
+                            <button class="link-button" onclick="toggleDetail(this)">收起高级功能策略</button>
+                        </div>
+                    </div>
+                    <div class="reset-detail">如果运营开启第3阶段每日重置，到达重置时间且计划停留在第3阶段时，计数清零并回到第1阶段。</div>
+                    <div class="row">
+                        <div class="label">AI会话检测</div>
+                        <div class="control">
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label required">转化类型</div>
+                        <div class="control"><input class="w-full" value="form" /></div>
+                    </div>
+                    <div class="row">
+                        <div class="label">回传窗口期</div>
+                        <div class="control"><input class="w-xs" value="12" /><span>小时</span></div>
+                    </div>
+                    <div class="row">
+                        <div class="label">批量策略</div>
+                        <div class="control">
+                            <span>每</span><input class="w-xs" /><span>条，最后</span><input class="w-xs" /><span>条不回传，生效时段</span><input class="w-sm" disabled value="00:00:00 - 23:59:59" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label">排除访问应用</div>
+                        <div class="control">
+                            <div class="select-like muted">请选择</div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="strategy-card">
+                    <button class="close">×</button>
+                    <div class="strategy-title">策略id:559</div>
+                    <div class="strategy-grid compact">
+                        <div class="inline-label required">转化事件</div>
+                        <select><option>加企微好友</option></select>
+                        <div class="inline-label required">目标转化量(个)</div>
+                        <input class="w-sm" disabled value="大于0的整数" />
+                        <div class="inline-label">每日重置</div>
+                        <div class="switch-wrap">
+                            <label class="switch">
+                                <input type="checkbox" class="reset-switch" data-stage="3" onchange="handleResetSwitch(this)">
+                                <span class="slider"></span>
+                            </label>
+                            <button class="link-button" onclick="toggleDetail(this)">展开高级功能策略</button>
+                        </div>
+                    </div>
+                    <div class="reset-detail">同一策略组只能选择一个阶段作为每日重置触发阶段，避免多阶段同时清零导致归因链路冲突。</div>
+                </article>
+                <button class="ghost-button">添加并行转化事件</button>
+            </div>
+            <div class="footer-actions"><button class="danger-button">删除阶段</button></div>
+        </section>
+    </main>
+
+    <div class="page-actions">
+        <button class="primary-button">添加下一阶段</button>
+    </div>
+
+    <div id="toast" class="toast">整个策略组仅允许一个阶段开启每日重置</div>
+
+    <script>
+        const resetSwitches = Array.from(document.querySelectorAll(".reset-switch"));
+
+        function showToast(text) {
+            const toast = document.getElementById("toast");
+            toast.textContent = text;
+            toast.classList.add("show");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+        }
+
+        function syncResetSwitches(activeSwitch) {
+            resetSwitches.forEach((item) => {
+                if (activeSwitch && item !== activeSwitch) {
+                    item.checked = false;
+                    item.disabled = true;
+                } else {
+                    item.disabled = false;
+                }
+            });
+        }
+
+        function handleResetSwitch(current) {
+            if (current.checked) {
+                const sameStageSwitches = resetSwitches.filter((item) => item.dataset.stage === current.dataset.stage && item !== current);
+                sameStageSwitches.forEach((item) => {
+                    item.checked = false;
+                    item.disabled = true;
+                });
+                syncResetSwitches(current);
+                showToast("已开启第" + current.dataset.stage + "阶段每日重置，其他阶段开关已自动置灰");
+            } else {
+                syncResetSwitches(null);
+            }
+        }
+
+        function toggleDetail(button) {
+            const card = button.closest(".strategy-card");
+            const expanded = card.classList.toggle("expanded");
+            button.textContent = expanded ? "收起高级功能策略" : "展开高级功能策略";
+        }
+
+        syncResetSwitches(resetSwitches.find((item) => item.checked));
+    </script>
+</body>
+</html>
